@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem E-Kepegawaian - Login</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- LOGIN SCREEN CONTAINER (Ditampilkan secara default jika belum login) -->
+    <div id="login-screen" class="fixed inset-0 z-[100] flex items-center justify-center bg-gradient-to-tr from-slate-900 via-indigo-950 to-slate-900 p-4 overflow-y-auto">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.15),transparent_45%)]"></div>
+        
+        <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white/20 max-w-md w-full overflow-hidden transition-all duration-300 transform scale-100 relative z-10">
+            <!-- Header Login -->
+            <div class="bg-indigo-900 text-white p-8 text-center relative overflow-hidden">
+                <div class="absolute -right-6 -bottom-6 opacity-10 text-white">
+                    <i data-lucide="shield" class="w-32 h-32"></i>
+                </div>
+                <div class="mx-auto w-16 h-16 bg-white text-indigo-900 p-3 rounded-2xl flex items-center justify-center shadow-lg mb-4">
+                    <i data-lucide="lock" class="w-8 h-8"></i>
+                </div>
+                <h2 class="font-extrabold text-2xl tracking-wide">E-KEPEGAWAIAN</h2>
+                <p class="text-xs text-indigo-200 mt-1">Sistem Keamanan & Pengarsipan Berkas Digital</p>
+            </div>
+
+            <!-- Form Login -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="p-8 space-y-6">
+                
+                <!-- Tulisan Akses Uji Coba Telah Dihapus untuk Keamanan -->
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Username / NIP</label>
+                        <div class="relative">
+                            <input type="text" id="login-username" required placeholder="Masukkan username" class="w-full text-sm pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all">
+                            <i data-lucide="user" class="w-5 h-5 text-slate-400 absolute left-3 top-3"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Kata Sandi</label>
+                        <div class="relative">
+                            <input type="password" id="login-password" required placeholder="Masukkan kata sandi" class="w-full text-sm pl-10 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all">
+                            <i data-lucide="key-round" class="w-5 h-5 text-slate-400 absolute left-3 top-3"></i>
+                            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-3 text-slate-400 hover:text-indigo-600 focus:outline-none">
+                                <i id="toggle-password-icon" data-lucide="eye" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="remember-me" class="rounded text-indigo-600 focus:ring-indigo-500">
+                        <span class="text-slate-500 select-none">Ingat Sesi Saya</span>
+                    </label>
+                    <a href="#" onclick="showForgotPasswordAlert()" class="text-indigo-600 hover:underline font-medium">Lupa sandi?</a>
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-sm shadow-lg shadow-indigo-600/20 hover:shadow-indigo-600/30 transition duration-150 flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i> Masuk ke Sistem
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- MAIN APPLICATION CONTAINER (Disembunyikan sebelum login) -->
+    <div id="app-container" class="hidden flex-col min-h-screen">
+        <!-- HEADER / NAVIGATION -->
+        <header class="bg-indigo-900 text-white shadow-md sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-white text-indigo-900 p-2 rounded-lg">
+                            <i data-lucide="users" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-bold text-lg tracking-wide">E-KEPEGAWAIAN</h1>
+                            <p class="text-xs text-indigo-200">Sistem Informasi & Arsip Digital Kepegawaian</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <!-- Status Database Cloud Sync -->
+                        <div id="db-sync-status" class="hidden text-xs bg-indigo-800 px-3 py-1.5 rounded-full border border-indigo-700 flex items-center gap-1.5">
+                            <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                            <span id="sync-text">Cloud Terhubung</span>
+                        </div>
+                        <span class="text-sm bg-indigo-955 px-3 py-1.5 rounded-full border border-indigo-800 flex items-center gap-1.5">
+                            Admin Kepegawaian
+                        </span>
+                        <!-- Logout Button -->
+                        <button onclick="handleLogout()" class="text-xs bg-red-600/20 text-red-300 hover:bg-red-600 hover:text-white px-3 py-1.5 rounded-full border border-red-500/30 flex items-center gap-1.5 transition">
+                            <i data-lucide="log-out" class="w-4 h-4"></i> Keluar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            
+            <!-- TOP STATS CARDS -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Total Pegawai</p>
+                        <h3 class="text-3xl font-bold text-slate-800 mt-1" id="stat-total-pegawai">0</h3>
+                    </div>
+                    <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
+                        <i data-lucide="users" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Pegawai PNS</p>
+                        <h3 class="text-3xl font-bold text-slate-800 mt-1" id="stat-pns">0</h3>
+                    </div>
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+                        <i data-lucide="award" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Pegawai PPPK</p>
+                        <h3 class="text-3xl font-bold text-slate-800 mt-1" id="stat-pppk">0</h3>
+                    </div>
+                    <div class="p-3 bg-amber-50 text-amber-600 rounded-xl">
+                        <i data-lucide="briefcase" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Total Berkas Ter-upload</p>
+                        <h3 class="text-3xl font-bold text-slate-800 mt-1" id="stat-files">0</h3>
+                    </div>
+                    <div class="p-3 bg-sky-50 text-sky-600 rounded-xl">
+                        <i data-lucide="file-check" class="w-6 h-6"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- UTILITIES / BACKUP & SYNC CARD -->
+            <div class="bg-gradient-to-r from-slate-800 to-slate-900 text-white rounded-2xl p-6 shadow-sm mb-8 flex flex-col md:flex-row items-center justify-between gap-6 border border-slate-700">
+                <div class="flex items-center gap-4">
+                    <div class="p-3.5 bg-indigo-600/20 text-indigo-400 rounded-xl border border-indigo-500/30">
+                        <i data-lucide="database-backup" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base">Arsip & Cadangan Google Drive</h3>
+                        <p class="text-xs text-slate-400 mt-1">Simpan atau pulihkan seluruh database pegawai beserta status unggahan berkas ke Google Drive Anda dalam format JSON.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                    <!-- Backup To G-Drive -->
+                    <button onclick="eksporDatabaseJSON()" class="flex-1 md:flex-initial text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 transition shadow-sm">
+                        <i data-lucide="download-cloud" class="w-4 h-4"></i>
+                        Unduh File Database (Simpan ke G-Drive)
+                    </button>
+                    <!-- Restore From G-Drive -->
+                    <label class="flex-1 md:flex-initial cursor-pointer text-xs bg-slate-700 hover:bg-slate-600 border border-slate-600 text-slate-200 font-semibold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 transition text-center">
+                        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                        Impor Database (Ambil dari G-Drive)
+                        <input type="file" id="import-db-input" class="hidden" accept=".json" onchange="imporDatabaseJSON(event)">
+                    </label>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- LEFT PANEL: DAFTAR PEGAWAI -->
+                <div class="lg:col-span-4 space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                                <i data-lucide="folder-open" class="text-indigo-600 w-5 h-5"></i>
+                                Daftar Pegawai
+                            </h2>
+                            <button onclick="openAddModal()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-1.5 px-3 rounded-lg flex items-center gap-1 transition">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Tambah
+                            </button>
+                        </div>
+
+                        <!-- Search & Filter -->
+                        <div class="space-y-3 mb-4">
+                            <div class="relative">
+                                <input type="text" id="search-input" onkeyup="filterPegawai()" placeholder="Cari Nama / NIP..." class="w-full text-sm pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+                            </div>
+                            <div class="flex gap-2">
+                                <select id="filter-status" onchange="filterPegawai()" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="ALL">Semua Status</option>
+                                    <option value="PNS">PNS</option>
+                                    <option value="PPPK">PPPK</option>
+                                    <option value="CPNS">CPNS</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- List Container -->
+                        <div class="overflow-y-auto max-h-[500px] space-y-2 pr-1" id="pegawai-list">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT PANEL: DETAIL PEGAWAI & MENU UPLOAD -->
+                <div class="lg:col-span-8 space-y-6">
+                    
+                    <!-- DEFAULT NO SELECTION STATE -->
+                    <div id="no-selection-state" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-12 flex flex-col items-center justify-center text-center h-[650px]">
+                        <div class="w-20 h-20 bg-indigo-50 rounded-full flex items-center justify-center text-indigo-600 mb-4 animate-bounce">
+                            <i data-lucide="user-check" class="w-10 h-10"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800">Pilih Pegawai Terlebih Dahulu</h3>
+                        <p class="text-sm text-slate-500 mt-2 max-w-sm">Pilih salah satu pegawai di panel sebelah kiri untuk mengelola data pribadi dan 14 dokumen wajib kepegawaian.</p>
+                    </div>
+
+                    <!-- MAIN WORKSPACE -->
+                    <div id="workspace-state" class="hidden space-y-6">
+                        
+                        <!-- PEGAWAI HEADER CARD -->
+                        <div class="bg-gradient-to-r from-indigo-800 to-indigo-950 text-white rounded-2xl p-6 shadow-sm relative overflow-hidden">
+                            <div class="absolute -right-10 -bottom-10 opacity-10 text-white">
+                                <i data-lucide="award" class="w-48 h-48"></i>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-16 h-16 bg-white/10 rounded-full border-2 border-white/20 flex items-center justify-center text-white text-2xl font-bold" id="avatar-placeholder">
+                                        -
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <h2 class="text-xl font-bold" id="det-nama">-</h2>
+                                            <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold" id="det-badge-status">Status</span>
+                                        </div>
+                                        <p class="text-indigo-200 text-sm mt-0.5 flex items-center gap-1">
+                                            <i data-lucide="credit-card" class="w-3.5 h-3.5"></i> NIP/NIPPPK: <span id="det-nip">-</span>
+                                        </p>
+                                        <p class="text-indigo-200 text-xs mt-1 flex items-center gap-1">
+                                            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> <span id="det-jabatan">-</span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="bg-white/10 backdrop-blur-sm p-3.5 rounded-xl border border-white/10 text-right min-w-[150px]">
+                                    <div class="text-xs text-indigo-200 uppercase tracking-wider font-semibold">Kelengkapan Berkas</div>
+                                    <div class="text-2xl font-black mt-0.5 text-green-300" id="det-kelengkapan-persen">0%</div>
+                                    <div class="text-[10px] text-indigo-100" id="det-kelengkapan-rasio">0 dari 14 diunggah</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 14 MENU UPLOAD DOKUMEN -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                            <div class="border-b border-slate-100 pb-4 mb-6">
+                                <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                                    <i data-lucide="files" class="text-indigo-600 w-5 h-5"></i>
+                                    Unggah & Kelola Dokumen Wajib (14 Berkas Utama)
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-1">Silakan unggah berkas bertipe PDF/Gambar dengan batas ukuran maksimal simulasi 5MB.</p>
+                            </div>
+
+                            <!-- Grid 14 Dokumen -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="dokumen-grid">
+                                <!-- JS akan merender 14 item dokumen ke sini secara dinamis -->
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="bg-slate-900 text-slate-400 text-xs py-6 mt-12 border-t border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p>&copy; 2026 E-Kepegawaian Dinas. All Rights Reserved. Dashboard Arsip & Dokumen Digital.</p>
+                <div class="flex gap-4">
+                    <a href="#" class="hover:text-white transition">Panduan Pengguna</a>
+                    <a href="#" class="hover:text-white transition">Kebijakan Privasi</a>
+                    <a href="#" class="hover:text-white transition">Bantuan Teknis</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- MODAL TAMBAH PEGAWAI -->
+    <div id="add-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden transition-all transform scale-95 duration-200">
+            <div class="bg-indigo-900 text-white p-5 flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i data-lucide="user-plus" class="w-5 h-5"></i>
+                    Tambah Pegawai Baru
+                </h3>
+                <button onclick="closeAddModal()" class="text-indigo-200 hover:text-white transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="add-pegawai-form" onsubmit="handleTambahPegawai(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Nama Lengkap</label>
+                    <input type="text" id="add-nama" required placeholder="Masukkan nama beserta gelar" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">NIP / NIPPPK</label>
+                    <input type="text" id="add-nip" required placeholder="NIP 18 Digit atau Kode PPPK" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Status Kepegawaian</label>
+                        <select id="add-status" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="PNS">PNS</option>
+                            <option value="PPPK">PPPK</option>
+                            <option value="CPNS">CPNS</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Golongan/Ruang</label>
+                        <input type="text" id="add-golongan" placeholder="Contoh: III/a, IX" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Jabatan Sekarang</label>
+                    <input type="text" id="add-jabatan" required placeholder="Contoh: Analis SDM Aparatur" class="w-full text-sm border border-slate-200 rounded-xl p-2.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                
+                <div class="pt-2 flex justify-end gap-3 border-t border-slate-100">
+                    <button type="button" onclick="closeAddModal()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium py-2 px-4 rounded-xl transition">Batal</button>
+                    <button type="submit" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-xl transition">Simpan Pegawai</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION SYSTEM -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- FIREBASE & CORE LOGIC SCRIPTS -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithCustomToken, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global state
+        let dbRef = null;
+        let currentUser = null;
+
+        // 14 Jenis Dokumen
+        const DAFTAR_DOKUMEN = [
+            { id: 1, nama: "SK CPNS / PPPK", key: "sk_cpns" },
+            { id: 2, nama: "SK PNS / PPPK", key: "sk_pns" },
+            { id: 3, nama: "SK Kepangkatan", key: "sk_kepangkatan" },
+            { id: 4, nama: "SK Jabatan", key: "sk_jabatan" },
+            { id: 5, nama: "SK Berkala", key: "sk_berkala" },
+            { id: 6, nama: "SPK / Surat Perjanjian Kerja", key: "spk" },
+            { id: 7, nama: "Berita Acara Pelantikan", key: "ba_pelantikan" },
+            { id: 8, nama: "SPMT (Surat Pernyataan Melaksanakan Tugas)", key: "spmt" },
+            { id: 9, nama: "SKP (Awal & Terakhir)", key: "skp" },
+            { id: 10, nama: "PAK (Awal & Terakhir)", key: "pak" },
+            { id: 11, nama: "Nota Tugas Mutasi (Jika ada)", key: "nota_mutasi" },
+            { id: 12, nama: "KP4 / SKUM (Tunjangan Keluarga)", key: "kp4" },
+            { id: 13, nama: "Sertifikat Diklat-Diklat", key: "diklat" },
+            { id: 14, nama: "DRH (Daftar Riwayat Hidup)", key: "drh" }
+        ];
+
+        // Default Data Pegawai (Mock Initial State)
+        let dataPegawai = [
+            {
+                id: "peg-1",
+                nama: "Supriyadi, S.Kom., M.Si.",
+                nip: "198804122019031005",
+                status: "PNS",
+                golongan: "III/b",
+                jabatan: "Pranata Komputer Ahli Muda",
+                dokumen: {
+                    "sk_cpns": { namaFile: "SK_CPNS_Supriyadi.pdf", tanggal: "12-03-2019", ukuran: "1.4 MB", isMock: true },
+                    "sk_pns": { namaFile: "SK_PNS_Supriyadi_Final.pdf", tanggal: "01-04-2020", ukuran: "1.2 MB", isMock: true },
+                    "sk_jabatan": { namaFile: "SK_Prakom_Muda.pdf", tanggal: "15-01-2023", ukuran: "980 KB", isMock: true },
+                    "drh": { namaFile: "DRH_Supriyadi_2025.pdf", tanggal: "10-10-2025", ukuran: "2.1 MB", isMock: true }
+                }
+            },
+            {
+                id: "peg-2",
+                nama: "Rina Astuti, S.Pd.",
+                nip: "199411052021212014",
+                status: "PPPK",
+                golongan: "IX",
+                jabatan: "Ahli Pertama - Guru Kelas",
+                dokumen: {
+                    "sk_cpns": { namaFile: "SK_PPPK_Rina_2021.pdf", tanggal: "01-06-2021", ukuran: "1.8 MB", isMock: true },
+                    "spk": { namaFile: "Perjanjian_Kerja_Rina_2026.pdf", tanggal: "10-01-2026", ukuran: "2.5 MB", isMock: true },
+                    "spmt": { namaFile: "SPMT_Mulai_Tugas_Rina.pdf", tanggal: "02-06-2021", ukuran: "540 KB", isMock: true }
+                }
+            },
+            {
+                id: "peg-3",
+                nama: "Achmad Fauzi, A.Md.",
+                nip: "200008152024031002",
+                status: "CPNS",
+                golongan: "II/c",
+                jabatan: "Pengelola Informasi Kepegawaian",
+                dokumen: {
+                    "sk_cpns": { namaFile: "SK_CPNS_Fauzi_2024.pdf", tanggal: "15-03-2024", ukuran: "1.5 MB", isMock: true }
+                }
+            }
+        ];
+
+        let selectedPegawaiId = null;
+
+        // Firebase Initializations
+        const initFirebase = async () => {
+            try {
+                if (typeof __firebase_config !== 'undefined') {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    const auth = getAuth(app);
+                    const db = getFirestore(app);
+                    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+                    // Authenticate
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    onAuthStateChanged(auth, async (user) => {
+                        if (user) {
+                            currentUser = user;
+                            // Setup Real-time listener for current state
+                            dbRef = doc(db, 'artifacts', appId, 'public', 'data', 'kepegawaian_db', 'main_state');
+                            
+                            // Ambil data pertama kali dari Firestore
+                            const docSnap = await getDoc(dbRef);
+                            if (docSnap.exists() && docSnap.data().dataPegawai) {
+                                dataPegawai = docSnap.data().dataPegawai;
+                            } else {
+                                // Jika Firestore kosong, inisialisasi dengan mock data kita
+                                await setDoc(dbRef, { dataPegawai });
+                            }
+
+                            // Dengar perubahan data real-time
+                            onSnapshot(dbRef, (docSnapshot) => {
+                                if (docSnapshot.exists() && docSnapshot.data().dataPegawai) {
+                                    dataPegawai = docSnapshot.data().dataPegawai;
+                                    renderDaftarPegawai();
+                                    updateDashboardStats();
+                                    if (selectedPegawaiId) {
+                                        selectPegawai(selectedPegawaiId);
+                                    }
+                                }
+                            }, (err) => {
+                                console.error("Firebase listen error: ", err);
+                            });
+
+                            document.getElementById('db-sync-status').classList.remove('hidden');
+                        }
+                    });
+                }
+            } catch (error) {
+                console.warn("Firebase config not available or failed to load. Running in memory-only mode.", error);
+            }
+        };
+
+        // Save State helper
+        const saveState = async () => {
+            if (dbRef && currentUser) {
+                try {
+                    await setDoc(dbRef, { dataPegawai });
+                } catch (e) {
+                    console.error("Failed to sync to Cloud Database", e);
+                }
+            } else {
+                // local refresh update
+                renderDaftarPegawai();
+                updateDashboardStats();
+                if (selectedPegawaiId) {
+                    selectPegawai(selectedPegawaiId);
+                }
+            }
+        };
+
+        // TOAST NOTIFIKASI
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const bgColor = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-red-600' : 'bg-indigo-600';
+            const iconName = type === 'success' ? 'check-circle' : type === 'error' ? 'alert-triangle' : 'info';
+
+            toast.className = `${bgColor} text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm min-w-[280px] transition-all transform translate-y-5 opacity-0 duration-300`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-5 h-5 flex-shrink-0"></i>
+                <span class="flex-1">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-5', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // RENDER DAFTAR PEGAWAI DI PANEL KIRI
+        function renderDaftarPegawai(filterQuery = "", filterStatus = "ALL") {
+            const listContainer = document.getElementById('pegawai-list');
+            if (!listContainer) return;
+            listContainer.innerHTML = '';
+
+            const filtered = dataPegawai.filter(peg => {
+                const matchQuery = peg.nama.toLowerCase().includes(filterQuery.toLowerCase()) || 
+                                   peg.nip.includes(filterQuery);
+                const matchStatus = filterStatus === 'ALL' || peg.status === filterStatus;
+                return matchQuery && matchStatus;
+            });
+
+            if (filtered.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="text-center py-8 text-slate-400 text-xs">
+                        Tidak ada pegawai yang ditemukan.
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(peg => {
+                const totalDocs = DAFTAR_DOKUMEN.length;
+                const uploadedDocs = Object.keys(peg.dokumen || {}).length;
+                const percent = Math.round((uploadedDocs / totalDocs) * 100);
+
+                const isActive = peg.id === selectedPegawaiId;
+                const activeClasses = isActive 
+                    ? 'border-indigo-500 bg-indigo-50/70 ring-1 ring-indigo-100' 
+                    : 'border-slate-100 bg-white hover:bg-slate-50/80';
+
+                let statusBadge = '';
+                if (peg.status === 'PNS') statusBadge = 'bg-emerald-100 text-emerald-800';
+                else if (peg.status === 'PPPK') statusBadge = 'bg-amber-100 text-amber-800';
+                else statusBadge = 'bg-indigo-100 text-indigo-800';
+
+                const div = document.createElement('div');
+                div.className = `p-4 rounded-xl border-2 cursor-pointer transition-all ${activeClasses}`;
+                div.onclick = () => selectPegawai(peg.id);
+                div.innerHTML = `
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-xs px-2 py-0.5 font-semibold rounded-full ${statusBadge}">${peg.status}</span>
+                                <span class="text-xs text-slate-400 font-mono font-medium">${peg.golongan || '-'}</span>
+                            </div>
+                            <h4 class="font-bold text-slate-800 text-sm mt-1.5">${peg.nama}</h4>
+                            <p class="text-[11px] text-slate-500 mt-0.5 font-mono">NIP: ${peg.nip}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <div class="flex items-center justify-between text-[10px] mb-1">
+                            <span class="text-slate-500">Kesiapan Berkas</span>
+                            <span class="font-semibold text-slate-700">${uploadedDocs}/${totalDocs} (${percent}%)</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-indigo-600 h-full transition-all duration-300" style="width: ${percent}%"></div>
+                        </div>
+                    </div>
+                `;
+                listContainer.appendChild(div);
+            });
+        }
+
+        // FILTER EVENT HANDLER
+        function filterPegawai() {
+            const query = document.getElementById('search-input').value;
+            const status = document.getElementById('filter-status').value;
+            renderDaftarPegawai(query, status);
+        }
+
+        // AKSI SAAT SEORANG PEGAWAI DIKLIK
+        function selectPegawai(id) {
+            selectedPegawaiId = id;
+            
+            const peg = dataPegawai.find(p => p.id === id);
+            if (!peg) return;
+
+            document.getElementById('no-selection-state').classList.add('hidden');
+            document.getElementById('workspace-state').classList.remove('hidden');
+
+            document.getElementById('det-nama').innerText = peg.nama;
+            document.getElementById('det-nip').innerText = peg.nip;
+            document.getElementById('det-jabatan').innerText = `${peg.jabatan} - Gol/Ruang: ${peg.golongan || '-'}`;
+            
+            const inisial = peg.nama.split(',')[0].trim().substring(0,2).toUpperCase();
+            document.getElementById('avatar-placeholder').innerText = inisial;
+
+            const statusBadge = document.getElementById('det-badge-status');
+            statusBadge.innerText = peg.status;
+            statusBadge.className = 'text-xs px-2.5 py-0.5 rounded-full font-semibold ';
+            if (peg.status === 'PNS') statusBadge.className += 'bg-emerald-100 text-emerald-800';
+            else if (peg.status === 'PPPK') statusBadge.className += 'bg-amber-100 text-amber-800';
+            else statusBadge.className += 'bg-indigo-100 text-indigo-800';
+
+            renderDokumenGrid(peg);
+        }
+
+        // RENDER 14 SLOT KELENGKAPAN DOKUMEN PEGAWAI
+        function renderDokumenGrid(peg) {
+            const grid = document.getElementById('dokumen-grid');
+            grid.innerHTML = '';
+
+            DAFTAR_DOKUMEN.forEach((docItem, idx) => {
+                const fileObj = peg.dokumen[docItem.key];
+                const isUploaded = !!fileObj;
+
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-xl border transition-all ${isUploaded ? 'border-emerald-200 bg-emerald-50/10' : 'border-slate-200 bg-white'}`;
+                
+                let innerHtml = `
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="flex-shrink-0 w-5 h-5 bg-slate-100 rounded-full text-slate-600 flex items-center justify-center text-[10px] font-bold">${idx + 1}</span>
+                                <h4 class="font-semibold text-slate-700 text-xs truncate" title="${docItem.nama}">${docItem.nama}</h4>
+                            </div>
+                `;
+
+                if (isUploaded) {
+                    innerHtml += `
+                        <div class="mt-2.5 bg-white border border-emerald-100 p-2 rounded-lg flex items-center justify-between gap-2 shadow-sm">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <i data-lucide="file-text" class="w-8 h-8 text-emerald-600 flex-shrink-0"></i>
+                                <div class="truncate">
+                                    <p class="text-xs font-semibold text-slate-700 truncate">${fileObj.namaFile}</p>
+                                    <p class="text-[9px] text-slate-400 font-mono">${fileObj.tanggal} &bull; ${fileObj.ukuran}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button onclick="simulasikanUnduh('${docItem.key}')" class="p-1.5 hover:bg-slate-50 text-indigo-600 hover:text-indigo-800 rounded-lg transition" title="Unduh File">
+                                    <i data-lucide="download" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="hapusFile('${docItem.key}')" class="p-1.5 hover:bg-red-50 text-red-500 hover:text-red-700 rounded-lg transition" title="Hapus Berkas">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    innerHtml += `
+                        <div class="mt-3 flex items-center gap-2">
+                            <label class="flex-1 cursor-pointer bg-slate-50 hover:bg-slate-100 border border-dashed border-slate-300 hover:border-indigo-400 py-2 px-3 rounded-lg text-center transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="upload-cloud" class="w-4 h-4 text-slate-400"></i>
+                                <span class="text-[11px] font-semibold text-slate-600">Unggah Berkas</span>
+                                <input type="file" class="hidden" onchange="handleSimulasiUpload(event, '${docItem.key}', '${docItem.nama}')">
+                            </label>
+                        </div>
+                    `;
+                }
+
+                innerHtml += `
+                        </div>
+                        <span class="flex-shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full ${isUploaded ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">
+                            ${isUploaded ? 'Tersedia' : 'Belum Ada'}
+                        </span>
+                    </div>
+                `;
+
+                card.innerHTML = innerHtml;
+                grid.appendChild(card);
+            });
+
+            // Update stats & counters
+            const totalDocs = DAFTAR_DOKUMEN.length;
+            const uploadedDocs = Object.keys(peg.dokumen || {}).length;
+            const percent = Math.round((uploadedDocs / totalDocs) * 100);
+
+            document.getElementById('det-kelengkapan-persen').innerText = `${percent}%`;
+            document.getElementById('det-kelengkapan-rasio').innerText = `${uploadedDocs} dari ${totalDocs} diunggah`;
+
+            updateDashboardStats();
+            lucide.createIcons();
+        }
+
+        // PROSES UPLOAD FILE
+        function handleSimulasiUpload(event, docKey, docNama) {
+            const fileInput = event.target;
+            if (fileInput.files.length === 0) return;
+
+            const file = fileInput.files[0];
+            const originalName = file.name;
+            const fileSize = (file.size / (1024 * 1024)).toFixed(2) + " MB";
+            
+            const hariIni = new Date();
+            const formatTgl = String(hariIni.getDate()).padStart(2, '0') + '-' + 
+                              String(hariIni.getMonth() + 1).padStart(2, '0') + '-' + 
+                              hariIni.getFullYear();
+
+            // Ubah file ke base64 agar tersimpan utuh di database awan & bisa didownload kapan saja
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const peg = dataPegawai.find(p => p.id === selectedPegawaiId);
+                if (peg) {
+                    peg.dokumen[docKey] = {
+                        namaFile: originalName,
+                        tanggal: formatTgl,
+                        ukuran: fileSize,
+                        fileDataUrl: e.target.result // Menyimpan file asli (PDF/Gambar) ke database
+                    };
+
+                    saveState();
+                    showToast(`Berkas "${docNama}" berhasil diunggah.`);
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // UNDUH BERKAS SECARA NYATA
+        function simulasikanUnduh(docKey) {
+            const peg = dataPegawai.find(p => p.id === selectedPegawaiId);
+            if (peg && peg.dokumen[docKey]) {
+                const doc = peg.dokumen[docKey];
+                
+                // Jika berkas memiliki fileDataUrl (Base64 file asli)
+                if (doc.fileDataUrl) {
+                    const link = document.createElement('a');
+                    link.href = doc.fileDataUrl;
+                    link.download = doc.namaFile;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    showToast(`Unduhan berkas "${doc.namaFile}" berhasil dimulai.`);
+                } else if (doc.isMock) {
+                    // Buat file teks dummy dinamis jika merupakan mock data awal
+                    const dummyContent = `=== ARSIP DIGITAL PEGAWAI ===\n\nNama Pegawai: ${peg.nama}\nNIP: ${peg.nip}\nBerkas: ${doc.namaFile}\nTanggal Arsip: ${doc.tanggal}\nStatus Verifikasi: Valid (Simulated)`;
+                    const textEncoder = new TextEncoder();
+                    const dummyBytes = textEncoder.encode(dummyContent);
+                    const blob = new Blob([dummyBytes], { type: 'text/plain;charset=utf-8' });
+                    const blobUrl = URL.createObjectURL(blob);
+                    
+                    const link = document.createElement('a');
+                    link.href = blobUrl;
+                    link.download = doc.namaFile;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(blobUrl);
+                    
+                    showToast(`Mengunduh Berkas Contoh: "${doc.namaFile}"`, 'info');
+                }
+            }
+        }
+
+        // HAPUS BERKAS
+        function hapusFile(docKey) {
+            const peg = dataPegawai.find(p => p.id === selectedPegawaiId);
+            if (peg && peg.dokumen[docKey]) {
+                const namaFile = peg.dokumen[docKey].namaFile;
+                delete peg.dokumen[docKey];
+                
+                saveState();
+                showToast(`Berkas "${namaFile}" berhasil dihapus.`);
+            }
+        }
+
+        // UPDATE STATS DI ATAS DASHBOARD
+        function updateDashboardStats() {
+            const total = dataPegawai.length;
+            const pns = dataPegawai.filter(p => p.status === 'PNS' || p.status === 'CPNS').length;
+            const pppk = dataPegawai.filter(p => p.status === 'PPPK').length;
+
+            let totalFiles = 0;
+            dataPegawai.forEach(p => {
+                totalFiles += Object.keys(p.dokumen || {}).length;
+            });
+
+            const totalEl = document.getElementById('stat-total-pegawai');
+            const pnsEl = document.getElementById('stat-pns');
+            const pppkEl = document.getElementById('stat-pppk');
+            const filesEl = document.getElementById('stat-files');
+
+            if (totalEl) totalEl.innerText = total;
+            if (pnsEl) pnsEl.innerText = pns;
+            if (pppkEl) pppkEl.innerText = pppk;
+            if (filesEl) filesEl.innerText = totalFiles;
+        }
+
+        // EKSPOR DATABASE KE FILE JSON (Cadangkan ke Google Drive)
+        function eksporDatabaseJSON() {
+            const jsonString = JSON.stringify(dataPegawai, null, 2);
+            const blob = new Blob([jsonString], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = "database_kepegawaian.json";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast("Database berhasil diekspor! Silakan unggah berkas 'database_kepegawaian.json' ini ke Google Drive Anda.");
+        }
+
+        // IMPOR DATABASE DARI FILE JSON
+        function imporDatabaseJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (Array.isArray(importedData)) {
+                        dataPegawai = importedData;
+                        saveState();
+                        showToast("Database berhasil diimpor & dipulihkan dari cadangan!");
+                    } else {
+                        showToast("Format file database tidak valid.", "error");
+                    }
+                } catch (err) {
+                    showToast("Gagal membaca berkas JSON.", "error");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // MODAL TAMBAH PEGAWAI
+        function openAddModal() {
+            document.getElementById('add-modal').classList.remove('hidden');
+        }
+
+        function closeAddModal() {
+            document.getElementById('add-modal').classList.add('hidden');
+            document.getElementById('add-pegawai-form').reset();
+        }
+
+        function handleTambahPegawai(event) {
+            event.preventDefault();
+
+            const nama = document.getElementById('add-nama').value;
+            const nip = document.getElementById('add-nip').value;
+            const status = document.getElementById('add-status').value;
+            const golongan = document.getElementById('add-golongan').value;
+            const jabatan = document.getElementById('add-jabatan').value;
+
+            const newId = `peg-${Date.now()}`;
+            const newPegawai = {
+                id: newId,
+                nama: nama,
+                nip: nip,
+                status: status,
+                golongan: golongan || '-',
+                jabatan: jabatan,
+                dokumen: {}
+            };
+
+            dataPegawai.unshift(newPegawai);
+            
+            saveState();
+            closeAddModal();
+            selectPegawai(newId);
+
+            showToast(`Pegawai "${nama}" berhasil didaftarkan.`);
+        }
+
+        // SISTEM AUTH / LOGIN KEAMANAN WEB
+        function handleLogin(event) {
+            event.preventDefault();
+            const usernameInput = document.getElementById('login-username').value.trim();
+            const passwordInput = document.getElementById('login-password').value;
+            const rememberMe = document.getElementById('remember-me').checked;
+
+            // Kredensial Validasi
+            if (usernameInput === "admin" && passwordInput === "admin123") {
+                // Berhasil login
+                if (rememberMe) {
+                    localStorage.setItem('e_kepegawaian_logged_in', 'true');
+                } else {
+                    sessionStorage.setItem('e_kepegawaian_logged_in', 'true');
+                }
+                
+                showToast("Selamat Datang! Login berhasil.", "success");
+                enterApp();
+            } else {
+                // Gagal login
+                showToast("Username atau Password salah!", "error");
+            }
+        }
+
+        function togglePasswordVisibility() {
+            const passwordField = document.getElementById('login-password');
+            const toggleIcon = document.getElementById('toggle-password-icon');
+            if (passwordField.type === "password") {
+                passwordField.type = "text";
+                toggleIcon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                passwordField.type = "password";
+                toggleIcon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        // Berpindah ke Halaman Utama setelah Login sukses
+        function enterApp() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-container').classList.remove('hidden');
+            document.getElementById('app-container').classList.add('flex');
+            
+            // Inisialisasi ulang tampilan
+            renderDaftarPegawai();
+            updateDashboardStats();
+            lucide.createIcons();
+        }
+
+        // Logout Sesi Aman
+        function handleLogout() {
+            localStorage.removeItem('e_kepegawaian_logged_in');
+            sessionStorage.removeItem('e_kepegawaian_logged_in');
+            
+            // Reset formulir login
+            document.getElementById('login-form').reset();
+            
+            // Tampilkan kembali layar login
+            document.getElementById('app-container').classList.add('hidden');
+            document.getElementById('app-container').classList.remove('flex');
+            document.getElementById('login-screen').classList.remove('hidden');
+            
+            showToast("Anda telah keluar dari sistem secara aman.", "info");
+            lucide.createIcons();
+        }
+
+        function showForgotPasswordAlert() {
+            showToast("Hubungi administrator IT Dinas untuk menyetel ulang kata sandi Anda.", "info");
+        }
+
+        // Cek status sesi login saat aplikasi dibuka
+        function checkLoginSession() {
+            const isRemembered = localStorage.getItem('e_kepegawaian_logged_in') === 'true';
+            const isSessionActive = sessionStorage.getItem('e_kepegawaian_logged_in') === 'true';
+
+            if (isRemembered || isSessionActive) {
+                enterApp();
+            }
+        }
+
+        // Daftarkan fungsi ke global agar bisa dipanggil lewat atribut HTML
+        window.filterPegawai = filterPegawai;
+        window.selectPegawai = selectPegawai;
+        window.handleSimulasiUpload = handleSimulasiUpload;
+        window.simulasikanUnduh = simulasikanUnduh;
+        window.hapusFile = hapusFile;
+        window.eksporDatabaseJSON = eksporDatabaseJSON;
+        window.imporDatabaseJSON = imporDatabaseJSON;
+        window.openAddModal = openAddModal;
+        window.closeAddModal = closeAddModal;
+        window.handleTambahPegawai = handleTambahPegawai;
+        window.handleLogin = handleLogin;
+        window.togglePasswordVisibility = togglePasswordVisibility;
+        window.handleLogout = handleLogout;
+        window.showForgotPasswordAlert = showForgotPasswordAlert;
+
+        // Run Init
+        window.addEventListener('DOMContentLoaded', () => {
+            initFirebase();
+            checkLoginSession();
+            updateDashboardStats();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
